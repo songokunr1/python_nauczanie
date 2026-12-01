@@ -1,0 +1,5 @@
+chleb,5
+mleko,4
+jajka,7
+ser,12
+woda,4

@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lekcja 03 — Warunki | Python Playground</title>
+  <style>
+    :root {
+      --bg: #0f1420; --panel: #1a2233; --panel-2: #222c42;
+      --accent: #4cc2ff; --accent-2: #6ee7b7; --warn: #fbbf24; --err: #f87171;
+      --text: #e6ecf7; --muted: #93a0bd; --console-bg: #0b0f1a; --border: #2e3a55;
+      --radius: 14px; --mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(1200px 600px at 50% -10%, #16203a 0%, var(--bg) 60%);
+      color: var(--text); font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh; line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 28px 20px 120px; }
+    header .kicker { display: inline-block; font-size: 13px; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--accent); background: rgba(76,194,255,.12); padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
+    header h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -.01em; }
+    header p.sub { color: var(--muted); margin: 0 0 22px; }
+    .progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .progress-track { flex: 1; height: 10px; background: var(--panel); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .35s ease; }
+    .progress-label { font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px; margin-top: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+    .card h2 { font-size: 20px; margin: 0 0 10px; }
+    .card h2 .num { color: var(--accent); }
+    .explan { color: #cdd7ea; margin: 0 0 16px; }
+    .explan b { color: var(--accent-2); }
+    .explan code { font-family: var(--mono); color: var(--accent); }
+    .editor-wrap { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 12px; background: var(--console-bg); }
+    .editor-wrap .cm-editor { font-family: var(--mono); font-size: 14px; background: var(--console-bg); }
+    .editor-wrap .cm-editor.cm-focused { outline: none; }
+    .editor-wrap textarea.fallback { width: 100%; min-height: 220px; background: var(--console-bg); color: #d7e1f5;
+      border: 0; resize: vertical; font-family: var(--mono); font-size: 14px; line-height: 1.5; padding: 14px; }
+    .console { background: var(--console-bg); border: 1px solid var(--border); border-left: 3px solid var(--accent);
+      border-radius: 10px; padding: 12px 14px; min-height: 46px; font-family: var(--mono); font-size: 14px; white-space: pre-wrap; word-break: break-word; }
+    .console .empty { color: var(--muted); font-style: italic; }
+    .console.ok { border-left-color: var(--accent-2); } .console.err { border-left-color: var(--err); }
+    .console .line { display: block; } .console .out-good { color: var(--accent-2); }
+    .console .out-err { color: var(--err); } .console .out-dim { color: var(--muted); }
+    .btn-run { background: linear-gradient(180deg, #2f6db0, #24568f); color: #fff; border: 0; border-radius: 8px;
+      padding: 10px 20px; font-size: 14px; font-weight: 600; cursor: pointer; letter-spacing: .02em; transition: transform .08s ease, filter .15s ease; }
+    .btn-run:hover { filter: brightness(1.12); } .btn-run:active { transform: translateY(1px); }
+    .btn-run:disabled { opacity: .6; cursor: default; }
+    .btn-ai { background: linear-gradient(180deg, #6d3aa8, #4c2a80); }
+    .btn-ai:hover { filter: brightness(1.12); }
+    .quiz { margin-top: 16px; padding: 14px; background: rgba(76,194,255,.06); border: 1px dashed var(--border); border-radius: 10px; }
+    .quiz .q-title { font-size: 13px; color: var(--warn); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+    .quiz .q-text { margin: 0 0 10px; }
+    .quiz .options { display: flex; flex-wrap: wrap; gap: 8px; }
+    .quiz .opt { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 14px; cursor: pointer; font-family: var(--mono); font-size: 14px; transition: all .15s ease; }
+    .quiz .opt:hover { border-color: var(--accent); }
+    .quiz .opt.correct { background: rgba(110,231,183,.15); border-color: var(--accent-2); color: var(--accent-2); }
+    .quiz .opt.wrong { background: rgba(248,113,113,.15); border-color: var(--err); color: var(--err); }
+    .quiz .feedback { margin-top: 10px; font-size: 14px; min-height: 20px; }
+    .quiz .feedback.ok { color: var(--accent-2); } .quiz .feedback.err { color: var(--err); }
+    .ai-card { margin-top: 14px; background: linear-gradient(180deg, #1b1830, #17142a); border: 1px solid #3a2f6b; border-radius: var(--radius); padding: 18px; }
+    .ai-card h3 { margin: 0 0 4px; font-size: 16px; color: #cbb6ff; }
+    .ai-card .ai-hint { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+    .ai-log { max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; padding-right: 4px; }
+    .ai-msg { padding: 10px 12px; border-radius: 10px; font-size: 14px; white-space: pre-wrap; word-break: break-word; line-height: 1.5; }
+    .ai-msg.user { align-self: flex-end; background: rgba(76,194,255,.14); border: 1px solid rgba(76,194,255,.3); max-width: 85%; }
+    .ai-msg.bot { align-self: flex-start; background: var(--panel); border: 1px solid var(--border); max-width: 90%; }
+    .ai-msg.bot.error { border-color: var(--err); color: var(--err); }
+    .ai-input-row { display: flex; gap: 10px; }
+    .ai-input-row textarea { flex: 1; background: var(--console-bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; font-family: inherit; font-size: 14px; resize: vertical; min-height: 42px; }
+    .ai-input-row textarea:focus { outline: none; border-color: #8a63d8; }
+    .dict { display: grid; gap: 8px; }
+    .dict .term { display: grid; grid-template-columns: 90px 1fr; gap: 12px; padding: 10px 12px; background: var(--panel-2); border-radius: 8px; }
+    .dict .term code { font-family: var(--mono); color: var(--accent); } .dict .term span { color: #cdd7ea; }
+    .next-lesson { margin-top: 20px; padding: 14px; background: rgba(110,231,183,.08); border: 1px solid var(--border); border-radius: 10px; color: var(--accent-2); font-weight: 600; }
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(15,20,32,.92); backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border); padding: 14px 20px; }
+    .nav .nav-inner { max-width: 900px; margin: 0 auto; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .btn { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 22px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all .15s ease; }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .btn.primary { background: linear-gradient(180deg, #2f6db0, #24568f); color: #fff; border: 0; }
+    .btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.12); }
+    .btn:disabled { opacity: .4; cursor: default; }
+    .hint-key { font-size: 12px; color: var(--muted); }
+    @media (max-width: 600px) { .hint-key { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="kicker">Lekcja 03 · Python Playground</span>
+      <h1>Warunki: <code style="font-family:var(--mono)">if</code> / <code style="font-family:var(--mono)">elif</code> / <code style="font-family:var(--mono)">else</code></h1>
+      <p class="sub">Edytuj prawdziwy kod Pythona i klikaj „Uruchom” — kod wykonuje się lokalnie (Python 3.15). Pytania? Zapytaj AI poniżej.</p>
+    </header>
+
+    <div class="progress-row">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel">Krok 1 / 7</div>
+    </div>
+
+    <main id="step"></main>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <button class="btn" id="btnPrev">← Poprzedni</button>
+      <span class="hint-key">Nawigacja: strzałki ← → · Uruchom: Ctrl+Enter</span>
+      <button class="btn primary" id="btnNext">Następny →</button>
+    </div>
+  </nav>
+
+  <!-- Domyślny kod na każdym kroku (czytany przez JS) -->
+  <script type="importmap">
+    { "imports": {
+      "codemirror": "https://esm.sh/codemirror@6.0.1",
+      "@codemirror/state": "https://esm.sh/@codemirror/state@6.4.1",
+      "@codemirror/view": "https://esm.sh/@codemirror/view@6.28.0",
+      "@codemirror/lang-python": "https://esm.sh/@codemirror/lang-python@6.1.6"
+    } }
+  </script>
+  <script type="module">
+    /* ============ importy CodeMirror (z fallbackiem na textarea) ============ */
+    let EditorView = null, python = null, basicSetup = null, EditorState = null;
+    try {
+      const [cm, view, py, state] = await Promise.all([
+        import("codemirror"), import("@codemirror/view"),
+        import("@codemirror/lang-python"), import("@codemirror/state")
+      ]);
+      basicSetup = cm.basicSetup; EditorView = view.EditorView;
+      python = py.python; EditorState = state.EditorState;
+    } catch (e) {
+      console.warn("CodeMirror niedostepny, uzywam prostego textarea:", e);
+    }
+
+    /* ============ stan ============ */
+    const TOTAL = 7;
+    const KEY = "lesson03_step_v2";
+    let current = Math.min(Math.max(parseInt(localStorage.getItem(KEY) || "1", 10), 1), TOTAL);
+    const codeCache = {};   // zapamietuje edytowany kod na krok (przezywa nawigacje)
+
+    const stepEl = document.getElementById("step");
+    const fillEl = document.getElementById("progressFill");
+    const labelEl = document.getElementById("progressLabel");
+    const btnPrev = document.getElementById("btnPrev");
+    const btnNext = document.getElementById("btnNext");
+
+    const defaultCode = {};
+    document.querySelectorAll("script[data-step]").forEach(s => {
+      defaultCode[s.getAttribute("data-step")] = s.textContent.replace(/^\n/, "");
+    });
+
+    /* ============ pomocnicze ============ */
+    function card(num, title, explain, inner) {
+      return `<div class="card">
+        <h2><span class="num">${num}.</span> ${title}</h2>
+        <p class="explan">${explain}</p>
+        ${inner}
+      </div>`;
+    }
+    function showOut(runId, stdout, stderr, rc) {
+      const el = document.getElementById("out_" + runId);
+      el.classList.remove("ok", "err");
+      const lines = [];
+      (stdout || "").split("\n").forEach(t => { if (t !== "") lines.push(`<span class="line out-good">${esc(t)}</span>`); });
+      (stderr || "").split("\n").forEach(t => { if (t !== "") lines.push(`<span class="line out-err">${esc(t)}</span>`); });
+      if (stdout === "" && stderr === "") lines.push(`<span class="line out-dim">// nic sie nie wypisalo (kod nie zawieral print)</span>`);
+      if (rc !== 0) el.classList.add("err"); else if (stderr) el.classList.add("err"); else el.classList.add("ok");
+      el.innerHTML = lines.join("");
+    }
+    function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    function quizBlock(id, text, options, answer, msgOk, msgErr) {
+      const opts = options.map((o, i) =>
+        `<button class="opt" data-qz="${id}" data-i="${i}" data-ans="${answer}" data-ok="${msgOk}" data-err="${msgErr}">${o}</button>`
+      ).join("");
+      return `<div class="quiz">
+        <div class="q-title">Zgadnij, co się wyświetli</div>
+        <p class="q-text">${text}</p>
+        <div class="options">${opts}</div>
+        <div class="feedback" id="fb_${id}"></div>
+      </div>`;
+    }
+    function aiCard() {
+      return `<div class="ai-card">
+        <h3>🤖 Pytaj AI</h3>
+        <p class="ai-hint">Zapytaj o błąd, poproś o wskazówkę do zadania albo wyjaśnienie — odpowiedź strumieniuje z lokalnego modelu.</p>
+        <div class="ai-log" id="aiLog"></div>
+        <div class="ai-input-row">
+          <textarea id="aiInput" placeholder="np. dlaczego elif nie zadziałał? / podaj wskazówkę do zad 3"></textarea>
+          <button class="btn-run btn-ai" id="aiSend">Wyślij</button>
+        </div>
+      </div>`;
+    }
+
+    /* ============ edytor ============ */
+    function createEditor(container, initialCode, onChange) {
+      if (EditorView && basicSetup && python) {
+        const onChangeExt = EditorView.updateListener.of(u => {
+          if (u.docChanged) onChange(u.state.doc.toString());
+        });
+        const view = new EditorView({
+          doc: initialCode,
+          extensions: [basicSetup, python(), onChangeExt],
+          parent: container
+        });
+        view.dom.addEventListener("keydown", (e) => {
+          if (e.ctrlKey && e.key === "Enter") { e.preventDefault(); runCurrent(); }
+        });
+        return view;
+      } else {
+        const ta = document.createElement("textarea");
+        ta.className = "fallback";
+        ta.value = initialCode;
+        ta.addEventListener("input", () => onChange(ta.value));
+        ta.addEventListener("keydown", (e) => {
+          if (e.ctrlKey && e.key === "Enter") { e.preventDefault(); runCurrent(); }
+        });
+        container.appendChild(ta);
+        return ta;
+      }
+    }
+
+    /* ============ dane krokow ============ */
+    const STEPS = [
+      { title: "if / else — pierwszy warunek",
+        explain: "<b>if</b> → „jeżeli warunek jest True, wykonaj blok pod if”. <b>else</b> → „w przeciwnym razie”. Zmień wartość <code>wiek</code> i uruchom ponownie.",
+        quiz: { id: "s1q", text: "Co się wyświetli, gdy wiek = 15?", options: ["Pełnoletni", "Niepełnoletni"], answer: 1,
+          ok: "Dokładnie! 15 >= 18 jest False, więc idziemy do else.", err: "Nie — 15 >= 18 jest False, więc nie wchodzi do if." } },
+      { title: "elif — wiele warunków",
+        explain: "<b>elif</b> to „else if”. Python sprawdza <b>od góry</b>; pierwszy True wykonuje i kończy. Zmień <code>ocena</code>.",
+        quiz: { id: "s2q", text: "Dla oceny = 5, które elif zostanie sprawdzone?", options: ["żaden (wykonuje się if)", "elif ocena == 4", "wszystkie po kolei"], answer: 0,
+          ok: "Brawo! Pierwszy warunek True — reszta nie jest sprawdzana.", err: "Nie. if ocena == 5 już jest True, więc reszta nie jest sprawdzana." } },
+      { title: "and / or / not — operatory logiczne",
+        explain: "<b>and</b> → oba warunki True. <b>or</b> → wystarczy jeden True. <b>not</b> → odwraca wartość. Edytuj i odpalaj.",
+        quiz: { id: "s3q", text: "Wiek=15, ma_bilet=True. Co zrobi and?", options: ["Może wejść do klubu", "Nie może wejść"], answer: 1,
+          ok: "Dobrze! 15>=18 jest False, więc and daje False.", err: "Nie. and wymaga, by OBA warunki były True." } },
+      { title: "Praktyczne przykłady",
+        explain: "Prawdziwe scenariusze: ocena z punktów, znak liczby i wiek z roku urodzenia. Wszystko w jednym skrypcie.",
+        quiz: null },
+      { title: "Nowy operator: % (modulo)",
+        explain: "<code>%</code> zwraca resztę z dzielenia: 7 % 2 → 1, 8 % 2 → 0. Do czego służy? Do parzystości i lat przestępnych.",
+        quiz: { id: "s5q", text: "Ile jest 8 % 2?", options: ["0", "4", "1"], answer: 0,
+          ok: "Prawidłowo! 8 dzieli się przez 2 bez reszty → parzysta.", err: "Sprawdź: 8 = 4 × 2 + 0, reszta to 0." } },
+      { title: "Mini-zadania — twoja kolej",
+        explain: "Uzupełnij kod pod komentarzami (pisz warunek po #) albo zapytaj AI o wskazówkę. Odpalaj, gdy skończysz.",
+        quiz: null }
+    ];
+
+    function renderSummary() {
+      const dict = [
+        ["if", "jeżeli warunek jest True, wykonaj blok"],
+        ["elif", "jeżeli poprzedni był False, sprawdź kolejny"],
+        ["else", "w przeciwnym razie"],
+        ["and", "oba warunki muszą być True"],
+        ["or", "wystarczy, że jeden warunek jest True"],
+        ["not", "odwraca True/False"],
+        ["%", "reszta z dzielenia (modulo)"]
+      ].map(([c, d]) => `<div class="term"><code>${c}</code><span>${d}</span></div>`).join("");
+      stepEl.innerHTML = card(7, "Podsumowanie — dziennik lekcji",
+        "Zapamiętaj te słówka — to cały oręż tej lekcji:",
+        `<div class="dict">${dict}</div>
+         <div class="next-lesson">➜ Lekcja 04: pętle (while / for)</div>`) + aiCard();
+    }
+
+    function bindQuizzes() {
+      stepEl.querySelectorAll(".quiz .opt").forEach(btn => {
+        btn.onclick = function () {
+          const id = this.getAttribute("data-qz");
+          const fb = document.getElementById("fb_" + id);
+          const clicked = +this.getAttribute("data-i");
+          this.parentElement.querySelectorAll(".opt").forEach(b => b.classList.remove("wrong"));
+          if (clicked === +this.getAttribute("data-ans")) {
+            this.classList.add("correct");
+            fb.textContent = this.getAttribute("data-ok"); fb.className = "feedback ok";
+          } else {
+            this.classList.add("wrong");
+            fb.textContent = this.getAttribute("data-err"); fb.className = "feedback err";
+          }
+        };
+      });
+    }
+
+    function runCurrent() {
+      const code = codeCache[current] !== undefined ? codeCache[current] : defaultCode[current];
+      const btn = document.getElementById("run_" + current);
+      if (!btn) return;
+      btn.disabled = true; btn.textContent = "▶ Wykonuję…";
+      fetch("/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) })
+        .then(r => r.json())
+        .then(d => showOut("s" + current, d.stdout, d.stderr, d.returncode))
+        .catch(e => showOut("s" + current, "", "Błąd łącza z serwerem: " + e, 1))
+        .finally(() => { btn.disabled = false; btn.textContent = "▶ Uruchom"; });
+    }
+
+    /* ============ AI tutor (strumieniowanie z lokalnego modelu) ============ */
+    const aiHistory = [];   // {role, content}
+    function addAiMsg(who, text) {
+      const log = document.getElementById("aiLog");
+      const div = document.createElement("div");
+      div.className = "ai-msg " + who;
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+      return div;
+    }
+    async function streamRead(reader, botEl) {
+      const dec = new TextDecoder();
+      let buffer = "", got = "";
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += dec.decode(value, { stream: true });
+        let idx;
+        while ((idx = buffer.indexOf("\n\n")) >= 0) {
+          const raw = buffer.slice(0, idx); buffer = buffer.slice(idx + 2);
+          raw.split("\n").forEach(line => {
+            if (!line.startsWith("data: ")) return;
+            const content = line.slice(6);
+            if (content === "[DONE]") return;
+            if (content.startsWith("__ERROR__")) {
+              botEl.textContent = "Model niedostępny: " + content.slice(9);
+              botEl.classList.add("error"); return;
+            }
+            got += content; botEl.textContent = got;
+          });
+        }
+      }
+      aiHistory.push({ role: "assistant", content: got });
+    }
+    function sendAI() {
+      const input = document.getElementById("aiInput");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      addAiMsg("user", text);
+      aiHistory.push({ role: "user", content: text });
+      const bot = addAiMsg("bot", "…");
+      fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: aiHistory, stream: true }) })
+        .then(r => r.body.getReader())
+        .then(reader => streamRead(reader, bot))
+        .catch(e => { bot.textContent = "Błąd: " + e; bot.classList.add("error"); });
+    }
+
+    /* ============ render krok ============ */
+    function renderStep() {
+      if (current === 7) {
+        renderSummary();
+      } else {
+        const s = STEPS[current - 1];
+        const initial = codeCache[current] !== undefined ? codeCache[current] : defaultCode[current];
+        stepEl.innerHTML = card(current, s.title, s.explain,
+          `<div class="editor-wrap" id="ed_${current}"></div>
+           <button class="btn-run" id="run_${current}">▶ Uruchom</button>
+           <div class="console" id="out_s${current}"><span class="empty">// kliknij „Uruchom”, żeby wykonać kod</span></div>
+           ${s.quiz ? quizBlock(s.quiz.id, s.quiz.text, s.quiz.options, s.quiz.answer, s.quiz.ok, s.quiz.err) : ""}`)
+          + aiCard();
+        createEditor(document.getElementById("ed_" + current), initial, v => { codeCache[current] = v; });
+        document.getElementById("run_" + current).onclick = runCurrent;
+      }
+      bindQuizzes();
+      const aiSend = document.getElementById("aiSend");
+      if (aiSend) aiSend.onclick = sendAI;
+      const aiInput = document.getElementById("aiInput");
+      if (aiInput) aiInput.addEventListener("keydown", e => { if (e.ctrlKey && e.key === "Enter") { e.preventDefault(); sendAI(); } });
+      fillEl.style.width = ((current / TOTAL) * 100) + "%";
+      labelEl.textContent = `Krok ${current} / ${TOTAL}`;
+      btnPrev.disabled = current === 1;
+      btnNext.disabled = current === TOTAL;
+      btnNext.textContent = current === TOTAL ? "Koniec ✓" : "Następny →";
+      localStorage.setItem(KEY, String(current));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    btnPrev.onclick = () => { if (current > 1) { current--; renderStep(); } };
+    btnNext.onclick = () => { if (current < TOTAL) { current++; renderStep(); } };
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.classList.contains("cm-content")) return;
+      if (e.key === "ArrowRight" && current < TOTAL) { current++; renderStep(); }
+      if (e.key === "ArrowLeft" && current > 1) { current--; renderStep(); }
+    });
+
+    renderStep();
+  </script>
+</body>
+</html>
+  <script type="text/plain" data-step="1">wiek = 20
+
+if wiek >= 18:
+    print(f"Wiek: {wiek} -> Pelnoletni")
+else:
+    print(f"Wiek: {wiek} -> Niepelnoletni")
+
+# spróbuj zmienic wiek na 15 i uruchom ponownie</script>
+
+  <script type="text/plain" data-step="2">ocena = 4
+
+if ocena == 5:
+    print("celujacy")
+elif ocena == 4:
+    print("dobry")
+elif ocena == 3:
+    print("poprawny")
+elif ocena == 2:
+    print("dostateczny")
+else:
+    print("niezadowalajacy")
+
+# zmien ocene na 2 i sprawdz</script>
+
+  <script type="text/plain" data-step="3"># and — oba warunki musza byc True
+wiek = 25
+ma_bilet = True
+if wiek >= 18 and ma_bilet:
+    print("Moze wejsc do klubu")
+else:
+    print("Nie moze wejsc")
+
+# or — wystarczy, ze jeden warunek jest True
+wiek = 15
+towarzysz_pelnoletni = True
+if wiek >= 18 or towarzysz_pelnoletni:
+    print("Moze wejsc")
+else:
+    print("Nie moze wejsc")
+
+# not — odwraca wartosc
+czekoladka = True
+banan = False
+if not czekoladka:
+    print("Nie ma czekoladki")
+else:
+    print("Ma czekoladke")</script>
+
+  <script type="text/plain" data-step="4"># 4a. ocena szkolna na podstawie punktow
+punkty = 72
+if punkty >= 90:
+    ocena = "celujacy (5)"
+elif punkty >= 75:
+    ocena = "dobry (4)"
+elif punkty >= 60:
+    ocena = "poprawny (3)"
+elif punkty >= 50:
+    ocena = "dostateczny (2)"
+else:
+    ocena = "niezadowalajacy (1)"
+print(f"Punkty: {punkty} -> {ocena}")
+
+# 4b. czy liczba jest dodatnia, ujemna czy zero
+liczba = -7
+if liczba > 0:
+    print(f"{liczba} jest dodatnia")
+elif liczba < 0:
+    print(f"{liczba} jest ujemna")
+else:
+    print(f"{liczba} to zero")
+
+# 4c. wiek z roku urodzenia (symulacja input)
+rok_urodzenia = 1990
+wiek = 2026 - rok_urodzenia
+print(f"Urodzony/a w {rok_urodzenia} -> wiek: {wiek}")</script>
+
+  <script type="text/plain" data-step="5"># parzystosc: liczba % 2 == 0
+liczba = 7
+if liczba % 2 == 0:
+    print(f"{liczba} jest parzysta")
+else:
+    print(f"{liczba} jest nieparzysta")
+
+# rok przestepny: rok % 4 == 0 and rok % 100 != 0
+rok = 2024
+if rok % 4 == 0 and rok % 100 != 0:
+    print(f"{rok} jest rokiem przestepnym")
+else:
+    print(f"{rok} nie jest rokiem przestepnym")</script>
+
+  <script type="text/plain" data-step="6"># zad 1: wypisz czy liczba 13 jest parzysta (uzyj %)
+liczba = 13
+# if ...
+
+# zad 2: ocena na podstawie punktow
+#        0-49 niezadowalajacy, 50-59 dostateczny, 60-74 poprawny, 75-89 dobry, 90-100 celujacy
+punkty = 72
+# if/elif/else ...
+
+# zad 3: z roku urodzenia policz wiek (2026 - rok) i wypisz "Masz X lat"
+rok_urodzenia = 1990
+# wiek = ...
+
+# zad 4: wypisz "dodatnia"/"ujemna"/"zero" oraz "parzysta"/"nieparzysta" (modulo)
+liczba = 6
+# if/elif/else + modulo</script>

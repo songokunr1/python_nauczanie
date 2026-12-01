@@ -1,0 +1,459 @@
+ww<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lekcja 03 — Quest Map | Python Playground</title>
+  <style>
+    :root {
+      --bg: #0f1420; --panel: #1a2233; --panel-2: #222c42;
+      --accent: #4cc2ff; --accent-2: #6ee7b7; --warn: #fbbf24; --err: #f87171;
+      --text: #e6ecf7; --muted: #93a0bd; --console-bg: #0b0f1a; --border: #2e3a55;
+      --radius: 14px; --mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body { background: radial-gradient(1200px 600px at 50% -10%, #16203a 0%, var(--bg) 60%);
+      color: var(--text); font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh; line-height: 1.5; }
+    header { padding: 20px 22px 10px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+    header .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent);
+      background: rgba(76,194,255,.12); padding: 3px 10px; border-radius: 999px; }
+    header h1 { font-size: 22px; margin: 0; }
+    header .xp { margin-left: auto; font-size: 14px; color: var(--accent-2); font-weight: 600; }
+    header .xp small { color: var(--muted); font-weight: 400; }
+    .layout { display: grid; grid-template-columns: 260px 1fr; gap: 16px; padding: 0 22px 40px; align-items: start; }
+    @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+    .quest-list { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .quest-list .ql-head { padding: 12px 14px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 1px solid var(--border); }
+    .quest-item { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; cursor: pointer; border-bottom: 1px solid rgba(46,58,85,.5); transition: background .15s; }
+    .quest-item:hover { background: var(--panel-2); }
+    .quest-item.active { background: rgba(76,194,255,.10); border-left: 3px solid var(--accent); }
+    .quest-item .qi-badge { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; background: var(--panel-2); color: var(--muted); flex-shrink: 0; margin-top: 1px; }
+    .quest-item.passed .qi-badge { background: rgba(110,231,183,.18); color: var(--accent-2); }
+    .quest-item .qi-body { font-size: 14px; }
+    .quest-item .qi-xp { color: var(--accent-2); font-size: 12px; }
+    .workspace { display: flex; flex-direction: column; gap: 12px; }
+    .mission { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .mission .m-title { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+    .mission .m-brief { color: #cdd7ea; font-size: 14px; }
+    .editor-wrap { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--console-bg); min-height: 200px; }
+    .editor-wrap .cm-editor { font-family: var(--mono); font-size: 14px; background: var(--console-bg); }
+    .editor-wrap .cm-editor.cm-focused { outline: none; }
+    .editor-wrap .cm-ghost { color: #55617e; opacity: .8; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-run { background: linear-gradient(180deg, #2f6db0, #24568f); color: #fff; border: 0; border-radius: 8px;
+      padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; transition: filter .15s; }
+    .btn-run:hover { filter: brightness(1.12); } .btn-run:disabled { opacity: .6; cursor: default; }
+    .btn-check { background: linear-gradient(180deg, #2f9d6a, #217a4e); }
+    .btn-hint { background: linear-gradient(180deg, #8a6d1f, #6b5316); }
+    .terminal { background: var(--console-bg); border: 1px solid var(--border); border-left: 3px solid var(--accent);
+      border-radius: 10px; padding: 12px 14px; min-height: 40px; font-family: var(--mono); font-size: 14px; white-space: pre-wrap; word-break: break-word; }
+    .terminal .empty { color: var(--muted); font-style: italic; }
+    .terminal.ok { border-left-color: var(--accent-2); } .terminal.err { border-left-color: var(--err); }
+    .terminal .line { display: block; } .terminal .out-good { color: var(--accent-2); }
+    .terminal .out-err { color: var(--err); } .terminal .out-dim { color: var(--muted); }
+    .diff { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .diff .d-row { display: grid; grid-template-columns: 1fr 1fr; font-family: var(--mono); font-size: 13px; border-bottom: 1px solid rgba(46,58,85,.4); }
+    .diff .d-row:last-child { border-bottom: 0; }
+    .diff .d-cell { padding: 6px 10px; white-space: pre-wrap; word-break: break-word; }
+    .diff .d-cell.exp { background: rgba(110,231,183,.06); }
+    .diff .d-row.ok .d-cell { color: var(--accent-2); }
+    .diff .d-row.bad .d-cell.act { background: rgba(248,113,113,.10); color: var(--err); }
+    .diff .d-head { display: grid; grid-template-columns: 1fr 1fr; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: var(--panel-2); }
+    .diff .d-head div { padding: 6px 10px; }
+    .diff .assert-row { display: flex; gap: 8px; align-items: center; padding: 6px 10px; font-family: var(--mono); font-size: 13px; border-bottom: 1px solid rgba(46,58,85,.4); }
+    .diff .assert-row .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .diff .assert-row.ok .dot { background: var(--accent-2); } .diff .assert-row.ok { color: var(--accent-2); }
+    .diff .assert-row.bad .dot { background: var(--err); } .diff .assert-row.bad { color: var(--err); }
+    .verdict { padding: 12px 16px; font-weight: 700; border-radius: 10px; }
+    .verdict.pass { background: rgba(110,231,183,.14); color: var(--accent-2); border: 1px solid rgba(110,231,183,.4); }
+    .verdict.fail { background: rgba(248,113,113,.12); color: var(--err); border: 1px solid rgba(248,113,113,.4); }
+    .hints { border: 1px dashed var(--border); border-radius: 10px; padding: 12px 14px; background: rgba(251,191,36,.05); }
+    .hints .h-title { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--warn); margin-bottom: 8px; }
+    .hints .h-item { padding: 4px 0; font-size: 14px; color: #f0e6c8; }
+    .hints .h-item .hlvl { color: var(--warn); font-weight: 700; margin-right: 6px; }
+    /* ============ przycisk AI + panel AI TUTOR ============ */
+    .btn-ai { background: linear-gradient(135deg,#7c3aed,#a855f7); color: #fff; border-color: #7c3aed; }
+    .btn-ai:hover { background: linear-gradient(135deg,#6d28d9,#9333ea); }
+    .btn-ai:disabled { opacity: .5; }
+    #aiTutor { margin: 0 18px; border: 1px solid rgba(168,85,247,.5); border-radius: 10px;
+               background: rgba(124,58,237,.09); padding: 14px 16px; margin-bottom: 8px; }
+    #aiTutor .at-title { font-size: 12px; text-transform: uppercase; letter-spacing: .06em;
+                         color: #c4b5fd; font-weight: 800; margin-bottom: 8px; }
+    #aiTutor .at-body { font-size: 15px; line-height: 1.55; color: #ede9fe; }
+    #aiTutor .at-lines { margin-top: 10px; font-size: 12px; color: #c4b5fd; }
+    #aiTutor.ok { border-color: rgba(110,231,183,.5); background: rgba(110,231,183,.09); }
+    #aiTutor.ok .at-title { color: var(--accent-2); }
+    #aiTutor.ok .at-body { color: #d1fae5; }
+    /* podswietlenie linii z bledem w Monaco */
+    .ai-bad-line { background-color: rgba(248,113,113,.14) !important; }
+    .ai-bad-line .line-numbers, .ai-bad-line .line-number { color: var(--err) !important; }
+    .ai-glyph { position: relative; }
+    .ai-glyph::before { content: ""; position: absolute; left: 4px; top: 4px;
+      width: 8px; height: 8px; border-radius: 50%; background: var(--err);
+      box-shadow: 0 0 6px rgba(248,113,113,.8); }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="kicker">Python Playground · Quest Map</span>
+    <h1 id="lessonTitle">Lekcja 03 — Warunki</h1>
+    <div class="xp" id="xpBox">XP: <span id="xpVal">0</span> <small id="xpDone"></small></div>
+  </header>
+
+  <div class="layout">
+    <aside class="quest-list">
+      <div class="ql-head">Questy — wybierz dowolny</div>
+      <div id="questItems"></div>
+    </aside>
+
+    <section class="workspace">
+      <div class="mission">
+        <div class="m-title" id="mTitle">Wybierz quest</div>
+        <div class="m-brief" id="mBrief">Kliknij quest z listy, aby zacząć.</div>
+      </div>
+      <div class="editor-wrap" id="edWrap"></div>
+      <div class="toolbar">
+        <button class="btn-run" id="btnRun">▶ Uruchom</button>
+        <button class="btn-run btn-check" id="btnCheck">✓ Sprawdź</button>
+        <button class="btn-run btn-hint" id="btnHint">💡 Wskazówka</button>
+        <button class="btn-run btn-ai" id="btnExplain">🤖 AI wyjaśni błąd</button>
+      </div>
+      <div class="terminal" id="terminal"><span class="empty">// terminal — tu wynik kodu</span></div>
+      <div id="diffBox"></div>
+      <div id="aiTutor" style="display:none">
+        <div class="at-title" id="aiTutorTitle">🤖 AI TUTOR — dlaczego to nie działa?</div>
+        <div class="at-body" id="aiTutorBody"></div>
+      </div>
+      <div class="hints" id="hintsBox" style="display:none">
+        <div class="h-title">Wskazówki</div>
+        <div id="hintsList"></div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    /* ============ Monako (edytor z VS Code w przegladarce) ============ */
+    let monaco = null;
+    try {
+      monaco = await new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/monaco-editor@0.52.0/min/vs/loader.min.js";
+        s.onload = () => {
+          require.config({ paths: { vs: "https://cdn.jsdelivr.net/npm/monaco-editor@0.52.0/min/vs" } });
+          require(["vs/editor/editor.main"], () => resolve(window.monaco), reject);
+        };
+        s.onerror = () => reject(new Error("bład ładowania loadera"));
+        document.head.appendChild(s);
+        setTimeout(() => reject(new Error("timeout ładowania monaco")), 20000);
+      });
+    } catch (e) { console.warn("Monaco niedostepny, fallback na textarea:", e); monaco = null; }
+
+    /* ============ stan ============ */
+    const XP_KEY = "questmap_xp_v1";
+    const API = "http://127.0.0.1:9001";   // baza serwera — działa i z file://, i z http
+    const CODE_KEY = "questmap_code_v1";
+    const PASS_KEY = "questmap_pass_v1";
+    let lesson = null;
+    let activeQuest = null;
+    let editor = null;
+    let aiDecorations = null;
+    let ghostText = "";
+    const progress = {};   // questId -> { xp, passed }
+    try { Object.assign(progress, JSON.parse(localStorage.getItem(PASS_KEY) || "{}")); } catch (e) {}
+
+    /* ============ ładowanie lekcji ============ */
+    async function loadLesson() {
+      try {
+        const r = await fetch(API + "/lekcja_03.json");
+        lesson = await r.json();
+      } catch (e) {
+        document.getElementById("mBrief").textContent = "Nie udało się załadować lekcji: " + e;
+        return;
+      }
+      document.getElementById("lessonTitle").textContent = lesson.title;
+      renderQuestList();
+      selectQuest(lesson.quests[0].id);
+    }
+
+    /* ============ autouzupeanianie AI (IntelliSense Monako) ============ */
+    function registerAIAutocomplete() {
+      if (!monaco) return;
+      monaco.languages.registerCompletionItemProvider("python", {
+        triggerCharacters: ["(", "]", ".", "\"", "'", " ", ">", "="],
+        provideCompletionItems: async (model, position) => {
+          const line = model.getLineContent(position.lineNumber);
+          const prefix = line.slice(0, position.column - 1);
+          if (prefix.length < 2) return { suggestions: [] };
+          const code = model.getValue().substring(0, model.getOffsetAt(position));
+          try {
+            const r = await fetch(API + "/complete", { method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ code, prefix }) });
+            const d = await r.json();
+            if (!d.completion) return { suggestions: [] };
+            const range = new monaco.Range(position.lineNumber, position.column, position.lineNumber, line.length + 1);
+            return { suggestions: [{
+              label: d.completion, insertText: d.completion, range,
+              kind: monaco.languages.CompletionItemKind.Text, detail: "AI"
+            }] };
+          } catch (e) { return { suggestions: [] }; }
+        }
+      });
+    }
+
+    function makeTextarea(wrap, code) {
+      const ta = document.createElement("textarea");
+      ta.style.cssText = "width:100%;min-height:200px;border:0;background:transparent;color:#d7e1f5;font-family:var(--mono);font-size:14px;padding:14px;line-height:1.5";
+      ta.value = code; ta.spellcheck = false;
+      wrap.appendChild(ta);
+      return { dispose(){ ta.remove(); }, getValue(){ return ta.value; } };
+    }
+    function createEditor(code) {
+      if (editor) { try { (editor.dispose || editor.destroy).call(editor); } catch (e) {} }
+      const wrap = document.getElementById("edWrap");
+      wrap.innerHTML = "";
+      if (monaco) {
+        try {
+          monaco.editor.setTheme("vs-dark");
+          editor = monaco.editor.create(wrap, {
+            value: code, language: "python", theme: "vs-dark",
+            fontSize: 14, fontFamily: "Cascadia Code, Consolas, monospace",
+            automaticLayout: true, minimap: { enabled: false }, lineNumbers: "on",
+            scrollBeyondLastLine: false, renderLineHighlight: "line", tabSize: 4,
+            glyphMargin: true, padding: { top: 8, bottom: 8 }
+          });
+          aiDecorations = editor.createDecorationsCollection([]);
+        } catch (e) {
+          console.warn("Monaco zawiodl, fallback:", e);
+          wrap.innerHTML = "";
+          editor = makeTextarea(wrap, code);
+        }
+      } else {
+        editor = makeTextarea(wrap, code);
+      }
+    }
+    function getCode() {
+      if (!editor || !editor.getValue) return "";
+      return editor.getValue();
+    }
+    registerAIAutocomplete();
+
+    /* ============ lista questow ============ */
+    function renderQuestList() {
+      const box = document.getElementById("questItems");
+      box.innerHTML = lesson.quests.map((q, i) => {
+        const passed = progress[q.id] && progress[q.id].passed;
+        return `<div class="quest-item ${passed ? "passed" : ""}" data-id="${q.id}">
+          <div class="qi-badge">${passed ? "✓" : (i + 1)}</div>
+          <div class="qi-body">${q.nazwa}<div class="qi-xp">+${q.xp} XP</div></div>
+        </div>`;
+      }).join("");
+      box.querySelectorAll(".quest-item").forEach(el => {
+        el.onclick = () => selectQuest(el.getAttribute("data-id"));
+      });
+    }
+
+    function selectQuest(id) {
+      activeQuest = lesson.quests.find(q => q.id === id);
+      document.querySelectorAll(".quest-item").forEach(el =>
+        el.classList.toggle("active", el.getAttribute("data-id") === id));
+      document.getElementById("mTitle").textContent = activeQuest.nazwa;
+      document.getElementById("mBrief").textContent = activeQuest.misja;
+      document.getElementById("hintsBox").style.display = "none";
+      document.getElementById("hintsList").innerHTML = "";
+      document.getElementById("diffBox").innerHTML = "";
+      clearAITutor();
+      document.getElementById("terminal").innerHTML = '<span class="empty">// terminal — tu wynik kodu</span>';
+      document.getElementById("terminal").className = "terminal";
+      // kod: zapisany przez uczennice albo starter
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(CODE_KEY) || "{}")[id]; } catch (e) {}
+      const useCode = (saved && String(saved).length > 0) ? saved : activeQuest.starter_code;
+      createEditor(useCode);
+    }
+
+    /* ============ pomocnicze ============ */
+    function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+    function saveCode(){
+      if(!activeQuest) return;
+      const all = {};
+      try { Object.assign(all, JSON.parse(localStorage.getItem(CODE_KEY) || "{}")); } catch (e) {}
+      all[activeQuest.id] = getCode();
+      localStorage.setItem(CODE_KEY, JSON.stringify(all));
+    }
+    function totalXP(){ return Object.values(progress).reduce((s, p) => s + (p.xp || 0), 0); }
+    function passedCount(){ return Object.values(progress).filter(p => p.passed).length; }
+    function refreshXP(){
+      document.getElementById("xpVal").textContent = totalXP();
+      document.getElementById("xpDone").textContent = (lesson ? `${passedCount()}/${lesson.quests.length} zaliczonych` : "");
+    }
+
+    /* ============ terminal ============ */
+    function showTerminal(stdout, stderr, rc){
+      const el = document.getElementById("terminal");
+      const lines = [];
+      (stdout || "").split("\n").forEach(t => { if (t !== "") lines.push(`<span class="line out-good">${esc(t)}</span>`); });
+      (stderr || "").split("\n").forEach(t => { if (t !== "") lines.push(`<span class="line out-err">${esc(t)}</span>`); });
+      if (!stdout && !stderr) lines.push('<span class="line out-dim">// pusto — kod nic nie wypisal</span>');
+      el.innerHTML = lines.join("");
+      el.className = "terminal " + ((stderr || rc !== 0) ? "err" : "ok");
+    }
+
+    /* ============ sędziowanie (deterministyczne) ============ */
+    function judge(test, stdout){
+      const out = stdout || "";
+      if (test.type === "exact"){
+        const expN = test.expected.map(l => l.trimEnd()).filter(l => l !== "");
+        const actN = out.split("\n").map(l => l.trimEnd()).filter(l => l !== "");
+        const max = Math.max(expN.length, actN.length);
+        const rows = [];
+        for (let i = 0; i < max; i++){
+          const e = expN[i] || ""; const a = actN[i] || "";
+          rows.push({ exp: e, act: a, ok: e === a });
+        }
+        const pass = actN.length === expN.length && rows.every(r => r.ok);
+        return { pass, kind: "exact", rows };
+      } else {
+        const rows = test.lines.map(sub => ({ sub, ok: out.includes(sub) }));
+        return { pass: rows.every(r => r.ok), kind: "assert", rows };
+      }
+    }
+
+    function renderDiff(res){
+      const box = document.getElementById("diffBox");
+      if (res.kind === "exact"){
+        let html = `<div class="verdict ${res.pass ? "pass" : "fail"}">${res.pass ? "✓ Zaliczone! Dokładny output zgadza się co do znaku." : "✗ Output się różni — porównaj linia po linii."}</div>`;
+        html += `<div class="diff" style="margin-top:10px"><div class="d-head"><div>Oczekiwanie</div><div>Faktycznie</div></div>`;
+        html += res.rows.map(r =>
+          `<div class="d-row ${r.ok ? "ok" : "bad"}">
+             <div class="d-cell exp">${esc(r.exp) || '—'}</div>
+             <div class="d-cell act">${esc(r.act) || '—'}</div>
+           </div>`).join("");
+        html += "</div>";
+        box.innerHTML = html;
+      } else {
+        let html = `<div class="verdict ${res.pass ? "pass" : "fail"}">${res.pass ? "✓ Zaliczone! Wszystkie wymagane linie są w output." : "✗ Brakuje wymaganych linii."}</div>`;
+        html += `<div class="diff" style="margin-top:10px">`;
+        html += res.rows.map(r =>
+          `<div class="assert-row ${r.ok ? "ok" : "bad"}"><span class="dot"></span>${esc(r.sub)}</div>`).join("");
+        html += "</div>";
+        box.innerHTML = html;
+      }
+    }
+
+    function markPassed(){
+      if (progress[activeQuest.id] && progress[activeQuest.id].passed) return;
+      progress[activeQuest.id] = { passed: true, xp: activeQuest.xp };
+      localStorage.setItem(PASS_KEY, JSON.stringify(progress));
+      renderQuestList(); refreshXP();
+    }
+
+    /* ============ akcje ============ */
+    async function doRun(){
+      const code = getCode();
+      saveCode();
+      const btnRun = document.getElementById("btnRun");
+      btnRun.disabled = true; btnRun.textContent = "▶ Wykonuję…";
+      try {
+        const r = await fetch(API + "/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });
+        const d = await r.json();
+        showTerminal(d.stdout, d.stderr, d.returncode);
+        return d;
+      } finally {
+        btnRun.disabled = false; btnRun.textContent = "▶ Uruchom";
+      }
+    }
+    document.getElementById("btnRun").onclick = doRun;
+    document.getElementById("btnCheck").onclick = async () => {
+      const d = await doRun();
+      const res = judge(activeQuest.test, d.stdout);
+      renderDiff(res);
+      if (res.pass) { clearAITutor(); markPassed(); }
+      else explainError(d.stdout);
+    };
+    document.getElementById("btnExplain").onclick = async () => {
+      if (!activeQuest) return;
+      const d = await doRun();
+      explainError(d.stdout);
+    };
+
+    /* ============ AI TUTOR (wyjasnienie bledu + podswietlenie linii) ============ */
+    function clearAITutor(){
+      document.getElementById("aiTutor").style.display = "none";
+      if (aiDecorations) aiDecorations.set([]);
+    }
+    function highlightLines(lines, text){
+      if (!monaco || !aiDecorations || !editor) return;
+      const deco = (lines || []).filter(n => n >= 1 && Number.isInteger(n)).map(n => ({
+        range: new monaco.Range(n, 1, n, 1),
+        options: { isWholeLine: true, className: "ai-bad-line",
+          glyphMarginClassName: "ai-glyph",
+          glyphMarginHoverMessage: { value: "Bład: " + (text || "zmien ta linie") } }
+      }));
+      aiDecorations.set(deco);
+      if (deco.length && editor.revealLineInCenter) editor.revealLineInCenter(deco[0].range.startLineNumber);
+    }
+    async function explainError(actual){
+      if (!activeQuest) return;
+      const code = getCode();
+      const expStr = activeQuest.test.type === "exact"
+        ? activeQuest.test.expected.join("\n")
+        : activeQuest.test.lines.join(" ");
+      const box = document.getElementById("aiTutor");
+      const title = document.getElementById("aiTutorTitle");
+      const body = document.getElementById("aiTutorBody");
+
+      // 1) czy to wogole blad? — najpierw sprawdz wynik
+      const res = judge(activeQuest.test, actual || "");
+      if (res.pass){
+        if (aiDecorations) aiDecorations.set([]);
+        box.className = "ok";
+        title.textContent = "🤖 AI TUTOR — kontrola kodu";
+        box.style.display = "block";
+        body.innerHTML = "✓ <b>Brak błędów</b> — Twój kod działa poprawnie i zgadza się z zadaniem. Świetna robota!";
+        return;
+      }
+      // 2) bled — AI wyjasnienie + podswietlenie linii
+      box.className = "";
+      title.textContent = "🤖 AI TUTOR — dlaczego to nie działa?";
+      if (aiDecorations) aiDecorations.set([]);
+      box.style.display = "block";
+      body.innerHTML = '<i style="color:#c4b5fd">AI tłumaczy błąd…</i>';
+      try {
+        const r = await fetch(API + "/explain", { method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ quest: activeQuest, code, actual: actual || "", expected: expStr }) });
+        const d = await r.json();
+        body.innerHTML = esc(d.text || "(brak wyjaśnienia)") +
+          (d.lines && d.lines.length ? `<div class="at-lines">Wskazane linie: ${d.lines.map(esc).join(", ")}</div>` : "");
+        highlightLines(d.lines, d.text);
+      } catch (e) {
+        body.innerHTML = esc("Nie udało się połączyć z AI (serwer modelu niedostępny). Sprawdź, czy Ollama działa.");
+      }
+    }
+
+    /* ============ wskazowki ============ */
+    let hintLevel = 0;
+    document.getElementById("btnHint").onclick = () => {
+      if (!activeQuest) return;
+      hintLevel = Math.min(hintLevel + 1, activeQuest.hints.length);
+      document.getElementById("hintsBox").style.display = "block";
+      document.getElementById("hintsList").innerHTML = activeQuest.hints.slice(0, hintLevel)
+        .map((h, i) => `<div class="h-item"><span class="hlvl">${i + 1}.</span>${esc(h)}</div>`).join("");
+    };
+
+    /* zapis kodu przy zamknieciu + po wyborze questu */
+    window.addEventListener("beforeunload", saveCode);
+    const _origSelect = selectQuest;
+    selectQuest = function (id) { saveCode(); _origSelect(id); };
+    document.querySelectorAll(".quest-item").forEach(el => {
+      el.onclick = () => selectQuest(el.getAttribute("data-id"));
+    });
+
+    refreshXP();
+    loadLesson();
+  </script>
+</body>
+</html>

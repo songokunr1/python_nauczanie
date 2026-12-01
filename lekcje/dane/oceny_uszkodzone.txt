@@ -1,0 +1,4 @@
+Ania,5,5
+Bartek,3,cztery
+Kasia,6,5
+Marek

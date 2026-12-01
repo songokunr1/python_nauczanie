@@ -1,0 +1,3 @@
+Ania,5,5
+Bartek,3,4,4
+Kasia,6,5,4,5

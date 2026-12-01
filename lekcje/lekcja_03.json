@@ -1,0 +1,136 @@
+{
+  "id": "lekcja_03",
+  "title": "Lekcja 03 — Warunki (if / elif / else + operatory logiczne + modulo)",
+  "quests": [
+    {
+      "id": "q1",
+      "nazwa": "Pełnoletni / Niepełnoletni",
+      "misja": "Dla wiek = 20 napisz if/else, który wypisze dokładnie:  Wiek: 20 -> Pelnoletni",
+      "starter_code": "wiek = 20\n\n# napisz if/else:\n#   jesli wiek >= 18 wypisz: Wiek: 20 -> Pelnoletni\n#   w przeciwnym razie:   Wiek: 20 -> Niepelnoletni\n",
+      "test": { "type": "exact", "expected": ["Wiek: 20 -> Pelnoletni"] },
+      "hints": [
+        "Zacznij od:  if wiek >= 18:",
+        "W srodku bloku if napisz:  print(f\"Wiek: {wiek} -> Pelnoletni\")",
+        "Pod else:  print(f\"Wiek: {wiek} -> Niepelnoletni\")"
+      ],
+      "xp": 10
+    },
+    {
+      "id": "q2",
+      "nazwa": "Ocena (elif)",
+      "misja": "Dla ocena = 4 wypisz nazwe oceny. Uzyj łańcucha if/elif/else i wypisz dokładnie:  dobry",
+      "starter_code": "ocena = 4\n\n# if ocena == 5 -> celujacy\n# elif ocena == 4 -> dobry\n# elif ocena == 3 -> poprawny\n# elif ocena == 2 -> dostateczny\n# else -> niezadowalajacy\n",
+      "test": { "type": "exact", "expected": ["dobry"] },
+      "hints": [
+        "Sprawdz od gory: if ocena == 5, potem elif ocena == 4 ...",
+        "Dla ocena=4 powinien zadzialac blok:  elif ocena == 4:",
+        "W nim wypisz:  print(\"dobry\")"
+      ],
+      "xp": 10
+    },
+    {
+      "id": "q3",
+      "nazwa": "Klub (and)",
+      "misja": "Wiek=25 i ma_bilet=True. Uzyj and i wypisz dokładnie:  Moze wejsc do klubu",
+      "starter_code": "wiek = 25\nma_bilet = True\n\n# if wiek >= 18 and ma_bilet -> Moze wejsc do klubu\n# else -> Nie moze wejsc\n",
+      "test": { "type": "exact", "expected": ["Moze wejsc do klubu"] },
+      "hints": [
+        "Warunek:  if wiek >= 18 and ma_bilet:",
+        "W srodku:  print(\"Moze wejsc do klubu\")",
+        "Pod else wypisz:  print(\"Nie moze wejsc\")"
+      ],
+      "xp": 10
+    },
+    {
+      "id": "q4",
+      "nazwa": "Towarzysz (or)",
+      "misja": "Wiek=15, ale towarzysz_pelnoletni=True. Uzyj or — wypisz zdanie z slowem 'Moze wejsc'.",
+      "starter_code": "wiek = 15\ntowarzysz_pelnoletni = True\n\n# if wiek >= 18 or towarzysz_pelnoletni -> ...moze wejsc...\n# else -> nie moze wejsc\n",
+      "test": { "type": "assert", "lines": ["Moze wejsc"] },
+      "hints": [
+        "Warunek or:  if wiek >= 18 or towarzysz_pelnoletni:",
+        "W srodku wypisz np.  print(\"Moze wejsc\")",
+        "Pozostalosc: else -> print(\"Nie moze wejsc\")"
+      ],
+      "xp": 10
+    },
+    {
+      "id": "q5",
+      "nazwa": "Czekoladka (not)",
+      "misja": "czekoladka = True. Uzyj not i wypisz dokładnie:  Ma czekoladke",
+      "starter_code": "czekoladka = True\n\n# if not czekoladka -> Nie ma czekoladki\n# else -> Ma czekoladke\n",
+      "test": { "type": "exact", "expected": ["Ma czekoladke"] },
+      "hints": [
+        "Zadziala blok else, bo czekoladka=True (not True = False)",
+        "Napisz:  if not czekoladka:  z blokiem 'Nie ma czekoladki'",
+        "Pod else wypisz:  print(\"Ma czekoladke\")"
+      ],
+      "xp": 10
+    },
+    {
+      "id": "q6",
+      "nazwa": "Ocena z punktów",
+      "misja": "punkty = 72. Wypisz dokładnie:  Punkty: 72 -> poprawny (3)",
+      "starter_code": "punkty = 72\n\n# >=90 celujacy(5), >=75 dobry(4), >=60 poprawny(3), >=50 dostateczny(2), else niezadowalajacy(1)\n# wypisz: Punkty: 72 -> <nazwa>\n",
+      "test": { "type": "exact", "expected": ["Punkty: 72 -> poprawny (3)"] },
+      "hints": [
+        "72 >= 60, wiec ma byc 'poprawny (3)'",
+        "Uzyj if punkty >= 90 / elif >= 75 / elif >= 60 ...",
+        "Wypisz f-stringiem:  print(f\"Punkty: {punkty} -> {ocena}\")"
+      ],
+      "xp": 15
+    },
+    {
+      "id": "q7",
+      "nazwa": "Znak liczby",
+      "misja": "liczba = -7. Wypisz zdanie, ze ta liczba jest ujemna.",
+      "starter_code": "liczba = -7\n\n# >0 dodatnia, <0 ujemna, else zero\n",
+      "test": { "type": "assert", "lines": ["ujemna"] },
+      "hints": [
+        "Warunek:  elif liczba < 0:",
+        "W srodku:  print(f\"{liczba} jest ujemna\")",
+        "Przy -7 powinien zadzialac wlasnie ten blok"
+      ],
+      "xp": 10
+    },
+    {
+      "id": "q8",
+      "nazwa": "Parzystość (modulo)",
+      "misja": "liczba = 7. Uzyj modulo (%) i wypisz dokładnie:  7 jest nieparzysta",
+      "starter_code": "liczba = 7\n\n# jesli liczba % 2 == 0 -> parzysta\n# w przeciwnym razie -> nieparzysta\n",
+      "test": { "type": "exact", "expected": ["7 jest nieparzysta"] },
+      "hints": [
+        "Sprawdz reszte:  if liczba % 2 == 0:",
+        "7 % 2 = 1, wiec wejdziemy do else",
+        "W else wypisz:  print(f\"{liczba} jest nieparzysta\")"
+      ],
+      "xp": 15
+    },
+    {
+      "id": "q9",
+      "nazwa": "Rok przestępny",
+      "misja": "rok = 2024. Uzyj and i modulo, wypisz ze jest to rok przestepny.",
+      "starter_code": "rok = 2024\n\n# jesli rok % 4 == 0 and rok % 100 != 0 -> rok przestepny\n# else -> nie jest przestepny\n",
+      "test": { "type": "assert", "lines": ["przestepnym"] },
+      "hints": [
+        "Warunek:  if rok % 4 == 0 and rok % 100 != 0:",
+        "W srodku wypisz, ze to rok przestepny",
+        "Pod else — ze nie jest"
+      ],
+      "xp": 15
+    },
+    {
+      "id": "q10",
+      "nazwa": "Wiek z roku urodzenia",
+      "misja": "rok_urodzenia = 1990. Policz wiek (2026 - rok) i wypisz:  Masz 36 lat",
+      "starter_code": "rok_urodzenia = 1990\n\n# wiek = 2026 - rok_urodzenia\n# wypisz: Masz <wiek> lat\n",
+      "test": { "type": "assert", "lines": ["Masz 36 lat"] },
+      "hints": [
+        "Policz:  wiek = 2026 - rok_urodzenia",
+        "2026 - 1990 = 36",
+        "Wypisz f-stringiem:  print(f\"Masz {wiek} lat\")"
+      ],
+      "xp": 15
+    }
+  ]
+}
