@@ -19,7 +19,7 @@ def clean(values):
 
 # --- TESTS ---
 def run_tests():
-    # Test 1: basic
+    # Test 1: basic     
     result = clean(["  Hello  World  ", "FOO BAR"])
     assert result == ["hello_world", "foo_bar"], f"FAIL test1: {result}"
 

@@ -1,0 +1,3 @@
+linia A
+linia B
+linia C (dopisana)

@@ -16,7 +16,6 @@
 # ------------------------------------------------------------
 
 import lesson_13_utils
-
 utworzone = lesson_13_utils.przygotuj_dane()
 print("===== 0. pliki gotowe =====")
 for sciezka in utworzone:
@@ -194,6 +193,7 @@ print(os.path.exists("dane/oceny.txt"))          # True  - plik jest
 print(os.path.exists("dane/tego_nie_ma.txt"))    # False - pliku nie ma
 
 # 'if' z L3 robi tu robote ochroniarza:
+
 if os.path.exists("dane/tego_nie_ma.txt"):
     with open("dane/tego_nie_ma.txt", "r", encoding="utf-8") as plik:
         print(plik.read())
@@ -220,15 +220,15 @@ else:
 # ------------------------------------------------------------
 print("===== 7. krotki pokaz zapisu =====")
 
-with open("_tmp_piasek.txt", "w", encoding="utf-8") as plik:
+with open("dane/tmp_piasek.txt", "w", encoding="utf-8") as plik:
     plik.write("linia A\n")                  # write() NIC nie wypisuje -
     plik.write("linia B\n")                  # zapisuje do pliku
-with open("_tmp_piasek.txt", "r", encoding="utf-8") as plik:
+with open("dane/tmp_piasek.txt", "r", encoding="utf-8") as plik:
     print(plik.read(), end="")               # end='' - nie dodawaj pustej linii
 
-with open("_tmp_piasek.txt", "a", encoding="utf-8") as plik:
+with open("dane/tmp_piasek.txt", "a", encoding="utf-8") as plik:
     plik.write("linia C (dopisana)\n")       # 'a' nie rusza tego, co juz jest
-with open("_tmp_piasek.txt", "r", encoding="utf-8") as plik:
+with open("dane/tmp_piasek.txt", "r", encoding="utf-8") as plik:
     print(plik.read(), end="")
 
 # 'w' kasuje to, co bylo wczesniej. 'a' tylko doklada.
